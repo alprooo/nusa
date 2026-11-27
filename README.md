@@ -148,20 +148,24 @@ Grab either from [Releases](https://github.com/Hiroyki/nusa/releases/latest).
 <details>
 <summary><b>🍎 macOS 14 Sonoma+ (Apple Silicon & Intel)</b></summary>
 
-Easiest: open **Terminal** and paste:
+1. Pick a `mac-vX.Y.Z` release and download `Nusa-macOS.zip` and `Nusa-macOS.zip.sha256` into the same folder. [macOS releases](https://github.com/alprooo/nusa/releases)
+2. In Terminal, verify the ZIP before extracting it. If the check fails, discard the download.
+
+   ```sh
+   cd ~/Downloads
+   shasum -a 256 -c Nusa-macOS.zip.sha256
+   ```
+
+3. Extract the ZIP in Finder, quit any running copy of Nusa, and move `Nusa.app` to Applications.
+4. The build uses ad-hoc signing and macOS may warn on first launch. If you trust the source and the checksum matched, use **System Settings → Privacy & Security → Open Anyway** after attempting to open the app. [Apple's Gatekeeper guidance](https://support.apple.com/en-us/102445)
+
+If you have a local copy of this repository, you can download, verify, and copy the app with the installer script. Replace the example tag with the release you selected.
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/Hiroyki/nusa/main/install.sh | sh
+sh install.sh alprooo/nusa mac-v1.0.1
 ```
 
-It downloads `Nusa-macOS.zip` from the latest release, installs it to Applications and launches it.
-
-**Why not just download the zip in a browser?** Nusa isn't signed with an Apple developer account yet, so
-macOS blocks browser-downloaded files with *"Apple could not verify Nusa…"*. If you already downloaded it:
-
-1. Move `Nusa.app` to Applications, open it once (you'll get that dialog), click **Done**.
-2. Open **System Settings → Privacy & Security** and click **Open Anyway** next to Nusa.
-3. Or from Terminal: `xattr -dr com.apple.quarantine /Applications/Nusa.app`
+Quit Nusa before updating. The script leaves the first launch to you and marks the downloaded app for Gatekeeper. The published checksum verifies the ZIP against the release's manifest. Since both files come from the same release, the checksum alone cannot establish publisher identity.
 
 Permissions (Calendar, Camera, Bluetooth) are only requested when a feature needs them.
 
@@ -245,6 +249,13 @@ On Windows you can also turn it off in **Settings → Privacy & security → Loc
 ```
 
 Needs Xcode Command Line Tools (`swiftc`, `clang`) and Python 3 + Pillow for the icon.
+Use `NUSA_VERSION=1.0.1 sh build.sh --no-install` to set the bundle version. The build writes
+`dist/Nusa-macOS.zip` and `dist/Nusa-macOS.zip.sha256`. Run `sh tests/install.sh` to check
+installation, quarantine, and checksum rejection using the local build.
+
+To publish a new macOS version, push a new tag such as `mac-v1.0.1` from the commit you want to
+release. [Build Mac](.github/workflows/mac.yml) tests the build and attaches the ZIP and
+checksum to that tag. Use a fresh tag for each release.
 
 </details>
 
@@ -291,8 +302,8 @@ It's a personal, open-source project (MIT). No accounts, no telemetry — prayer
 <details>
 <summary><b>Why does SmartScreen / Gatekeeper warn me?</b></summary>
 
-Because the builds aren't code-signed yet. On Windows click **More info → Run anyway**; on macOS use the
-**Open Anyway** flow or the `xattr` command above.
+The Windows builds lack an Authenticode signature, and the macOS builds use ad-hoc signing without
+notarization. For macOS, follow the checksum and first-launch steps under [Install](#-install).
 
 </details>
 
